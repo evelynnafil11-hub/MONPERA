@@ -989,9 +989,6 @@ function Login({
           )}
           {!adminLogin && (
             <>
-              <small>
-                Admin memakai akun Firebase yang sudah ditetapkan; tidak ada password default.
-              </small>
             </>
           )}
         </div>
