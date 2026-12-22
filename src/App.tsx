@@ -1,4 +1,4 @@
-﻿import { FormEvent, Fragment, useEffect, useRef, useState } from "react";
+import { FormEvent, Fragment, useEffect, useRef, useState } from "react";
 import * as Sentry from "@sentry/react";
 import { FirebaseError } from "firebase/app";
 import Papa from "papaparse";
@@ -921,16 +921,6 @@ function Login({
                     : "Masuk dengan email"}
             </button>
           </form>
-          {/* Tombol sementara untuk tes Sentry — hapus setelah selesai diuji */}
-          <button
-            className="secondary-btn login-btn"
-            type="button"
-            onClick={() => {
-              throw new Error("Sentry test: tombol diklik");
-            }}
-          >
-            Tes Sentry
-          </button>
           {adminLogin ? (
             <div className="auth-secondary-actions">
               <button
