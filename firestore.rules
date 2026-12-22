@@ -1,0 +1,78 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.uid == "3cwOlQMch4Q6wQHhTjyDGRh4sSA3";
+    }
+
+    function ownsExistingDocument() {
+      return isSignedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    function ownsIncomingDocument() {
+      return isSignedIn() && request.resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /permohonan/{documentId} {
+      allow read: if isAdmin() || ownsExistingDocument();
+      allow create: if isAdmin() || ownsIncomingDocument();
+      allow update: if isAdmin()
+        || (ownsExistingDocument() && request.resource.data.ownerUid == resource.data.ownerUid);
+      allow delete: if isAdmin() || ownsExistingDocument();
+    }
+
+    match /pemohon/{documentId} {
+      allow read: if isAdmin() || ownsExistingDocument();
+      allow create: if isAdmin() || ownsIncomingDocument();
+      allow update: if isAdmin()
+        || (ownsExistingDocument() && request.resource.data.ownerUid == resource.data.ownerUid);
+      allow delete: if isAdmin() || ownsExistingDocument();
+    }
+
+    match /aktivitas/{activityId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasAll([
+          "actorUid",
+          "actorEmail",
+          "action",
+          "entityType",
+          "entityId",
+          "entityLabel",
+          "quantity",
+          "createdAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "actorUid",
+          "actorEmail",
+          "action",
+          "entityType",
+          "entityId",
+          "entityLabel",
+          "quantity",
+          "createdAt"
+        ])
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.actorEmail == request.auth.token.get("email", null)
+        && request.resource.data.action in ["create", "update", "delete", "import"]
+        && request.resource.data.entityType in ["permohonan", "pemohon"]
+        && request.resource.data.entityId is string
+        && request.resource.data.entityId.size() <= 150
+        && request.resource.data.entityLabel is string
+        && request.resource.data.entityLabel.size() <= 200
+        && request.resource.data.quantity is int
+        && request.resource.data.quantity > 0
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

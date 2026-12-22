@@ -1,0 +1,10 @@
+{
+  "description": "Track and manage new electricity connections, power changes, and expansion requests with searchable records, status updates, and clear dashboard insights.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
